@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, MapPin, X } from "lucide-react";
 export default function BookDrawer({ book, onClose, onIssue, onReturn, busyId }) {
   if (!book) return null;
 
-  const isBusy = busyId === book._id || busyId === book.myLoanId;
+  const isBusy = Boolean(busyId) && (busyId === book._id || busyId === book.myLoanId);
   const availRatio = book.totalCopies > 0 ? (book.availableCopies / book.totalCopies) * 100 : 0;
 
   return (

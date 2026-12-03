@@ -231,7 +231,7 @@ export default function CatalogPage() {
           <div className="divide-y divide-[#E5E1D8]">
             {books.map((book) => {
               const spineClass = SPINE_COLORS[book.category] || "bg-[#171717]";
-              const isBusy = busyId === book._id || busyId === book.myLoanId;
+              const isBusy = Boolean(busyId) && (busyId === book._id || busyId === book.myLoanId);
 
               return (
                 <div
