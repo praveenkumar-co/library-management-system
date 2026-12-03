@@ -25,7 +25,7 @@ test("Integration: Library Search, Issue, Return, and Guard Flows", async (t) =>
     name: "Rohan Verma",
     email: "student@library.edu",
     role: "student",
-    maxBorrowLimit: 5,
+    maxBorrowLimit: 3,
   };
   const token = jwt.sign({ id: student._id, role: "student" }, config.jwtSecret);
 
@@ -127,6 +127,6 @@ test("Integration: Library Search, Issue, Return, and Guard Flows", async (t) =>
     const body = await res.json();
     assert.equal(body.success, true);
     assert.ok(body.overdueDays >= 2);
-    assert.ok(body.fineAmount >= 20);
+    assert.ok(body.fineAmount >= 4);
   });
 });

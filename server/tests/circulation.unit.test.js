@@ -16,7 +16,7 @@ test("Unit: calculateDueDate adds loan period days accurately", () => {
 test("Unit: calculateOverdueFine returns zero when returned on or before due date", () => {
   const due = new Date("2026-12-10T10:00:00Z");
   const returnedEarly = new Date("2026-12-09T10:00:00Z");
-  assert.deepEqual(calculateOverdueFine(due, returnedEarly, 10), {
+  assert.deepEqual(calculateOverdueFine(due, returnedEarly, 2), {
     overdueDays: 0,
     fineAmount: 0,
   });
@@ -24,10 +24,10 @@ test("Unit: calculateOverdueFine returns zero when returned on or before due dat
 
 test("Unit: calculateOverdueFine computes daily fine for overdue returns", () => {
   const due = new Date("2026-12-10T10:00:00Z");
-  const returnedLate = new Date("2026-12-13T10:00:00Z");
-  assert.deepEqual(calculateOverdueFine(due, returnedLate, 10), {
-    overdueDays: 3,
-    fineAmount: 30,
+  const returnedLate = new Date("2026-12-15T10:00:00Z");
+  assert.deepEqual(calculateOverdueFine(due, returnedLate, 2), {
+    overdueDays: 5,
+    fineAmount: 10,
   });
 });
 
@@ -37,7 +37,7 @@ test("Unit: checkIssueEligibility enforces available copies, duplicates, and bor
     false
   );
   assert.equal(
-    checkIssueEligibility({ availableCopies: 2, activeLoanCount: 5, maxBorrowLimit: 5 }).allowed,
+    checkIssueEligibility({ availableCopies: 2, activeLoanCount: 3, maxBorrowLimit: 3 }).allowed,
     false
   );
   assert.equal(

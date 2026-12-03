@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema(
     libraryCardId: { type: String, trim: true, default: "" },
     department: { type: String, trim: true, default: "Computer Science" },
     role: { type: String, enum: ["student", "librarian"], default: "student" },
-    maxBorrowLimit: { type: Number, default: 5, min: 1, max: 15 },
+    maxBorrowLimit: { type: Number, default: 3, min: 1, max: 15 },
   },
   { timestamps: true }
 );

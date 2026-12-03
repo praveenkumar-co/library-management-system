@@ -74,7 +74,7 @@ export default function LoansPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-[#171717] pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[#8C2D19]">
-              Member Ledger · Loan Limit 5 Volumes
+              Member Ledger · Loan Limit 3 Volumes
             </p>
             <h1 className="font-serif-editorial mt-2 text-4xl font-medium text-[#171717]">
               Circulation Desk
@@ -114,7 +114,7 @@ export default function LoansPage() {
                   Active Borrowings ({activeLoans.length})
                 </h2>
                 <span className="font-mono-tabular text-xs text-[#6B6A66]">
-                  14-day loan · ₹10/day overdue
+                  14-day loan · ₹2/day overdue
                 </span>
               </div>
 

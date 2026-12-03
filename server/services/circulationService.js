@@ -10,7 +10,7 @@ export function calculateDueDate(issueDate = new Date(), loanDays = 14) {
   return date;
 }
 
-export function calculateOverdueFine(dueDate, returnDate = new Date(), dailyFine = 10) {
+export function calculateOverdueFine(dueDate, returnDate = new Date(), dailyFine = 2) {
   const due = new Date(dueDate).getTime();
   const returned = new Date(returnDate).getTime();
   if (returned <= due) return { overdueDays: 0, fineAmount: 0 };
@@ -25,7 +25,7 @@ export function calculateOverdueFine(dueDate, returnDate = new Date(), dailyFine
 export function checkIssueEligibility({
   availableCopies,
   activeLoanCount,
-  maxBorrowLimit = 5,
+  maxBorrowLimit = 3,
   alreadyIssuedToStudent = false,
 }) {
   if (alreadyIssuedToStudent) {

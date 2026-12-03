@@ -1,4 +1,4 @@
-name: CI — Test & Build
+name: CI — MERN Web & Python Lab
 
 on:
   push:
@@ -7,11 +7,10 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  mern-web-app:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Check out source code
         uses: actions/checkout@v4
 
       - name: Setup Node.js 20
@@ -19,11 +18,33 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
+      - name: Install MERN dependencies
         run: npm run install:all
 
-      - name: Run unit and integration tests
+      - name: Run Node unit and integration tests
         run: npm test
 
       - name: Build React production bundle
         run: npm run build
+
+  python-sqlite-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install -r python-lab/requirements.txt
+
+      - name: Validate Python console app (smoke run)
+        working-directory: python-lab
+        run: python main.py
+
+      - name: Run pytest unit and integration suite
+        working-directory: python-lab
+        run: python -m pytest -v

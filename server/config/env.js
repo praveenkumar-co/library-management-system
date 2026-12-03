@@ -9,7 +9,7 @@ const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   loanDays: Number(process.env.LOAN_DAYS) || 14,
-  dailyFine: Number(process.env.DAILY_FINE_INR) || 10,
+  dailyFine: Number(process.env.DAILY_FINE_INR) || 2,
   nodeEnv: process.env.NODE_ENV || "development",
 };
 

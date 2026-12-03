@@ -64,11 +64,11 @@ export default function LoginPage() {
           </div>
           <div className="flex justify-between py-3">
             <dt className="text-[#A8A29E]">Concurrent Limit</dt>
-            <dd className="font-mono-tabular text-[#FAF8F4]">5 Active Volumes</dd>
+            <dd className="font-mono-tabular text-[#FAF8F4]">3 Active Volumes</dd>
           </div>
           <div className="flex justify-between py-3">
             <dt className="text-[#A8A29E]">Overdue Assessment</dt>
-            <dd className="font-mono-tabular text-[#FAF8F4]">₹10 / Day</dd>
+            <dd className="font-mono-tabular text-[#FAF8F4]">₹2 / Day</dd>
           </div>
         </dl>
       </div>

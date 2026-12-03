@@ -28,7 +28,7 @@ export const issueBook = asyncHandler(async (req, res) => {
   const eligibility = checkIssueEligibility({
     availableCopies: book.availableCopies,
     activeLoanCount,
-    maxBorrowLimit: req.user.maxBorrowLimit || 5,
+    maxBorrowLimit: req.user.maxBorrowLimit || 3,
     alreadyIssuedToStudent: Boolean(existingSameBook),
   });
 
