@@ -4,56 +4,25 @@
 
 | Principle | How Applied in Athenaeum | Codebase Mapping |
 | :--- | :--- | :--- |
-| **Modularity** | Divides the application into independent layers — database schemas, pure business services, HTTP controllers, middlewares, and React UI pages — so each component can be built, tested, and maintained separately. | `server/models/`, `server/services/`, `server/controllers/`, `client/src/pages/` |
-| **Abstraction** | Hides low-level persistence and validation complexity behind clean interfaces. Controllers call `buildCatalogFilter()` or `calculateOverdueFine()` without embedding regex construction or millisecond arithmetic inside route handlers. | [`catalogService.js`](../server/services/catalogService.js), [`circulationService.js`](../server/services/circulationService.js), [`db.js`](../server/config/db.js) |
-| **High Cohesion** | Groups closely related responsibilities together. All lending eligibility (max 3 books, 14-day window), due-date calculation, and ₹2/day fine policies reside strictly inside `circulationService.js` (and `python-lab/library/services.py`), while `CatalogPage.jsx` focuses solely on catalog discovery and actions. | [`circulationService.js`](../server/services/circulationService.js), [`python-lab/library/services.py`](../python-lab/library/services.py) |
-| **Low Coupling** | Services are pure functions with zero dependency on Express `req`/`res` or Mongoose connections, and the React UI communicates only through a single Axios client (`api/client.js`). Changing a fine rate or switching UI layout does not ripple across layers. | [`client/src/api/client.js`](../client/src/api/client.js), [`server/utils/asyncHandler.js`](../server/utils/asyncHandler.js) |
+| **Modularity** | Divides the system into four distinct layers — Presentation (`client/` & `main.py`), API (`api/index.py`), Business Logic (`library/services.py`), and Data Access (`library/repository.py`, `library/database.py`, `library/schema.sql`). | `library/`, `api/`, `client/` |
+| **Abstraction** | Hides raw SQLite queries and password-hashing internals behind clean service methods (`issue_book()`, `return_book()`, `search_books()`, `calculate_fine()`). | [`library/services.py`](../library/services.py), [`library/database.py`](../library/database.py) |
+| **High Cohesion** | Keeps all lending rules (14-day period, max 3 books, ₹2/day fine, availability check) inside `LibraryService`, while all SQL statements stay strictly inside `Repository`. | [`library/services.py`](../library/services.py), [`library/repository.py`](../library/repository.py) |
+| **Low Coupling** | `LibraryService` communicates with `Repository` via a clean interface and does not depend on Flask or console I/O; tests run against `:memory:` SQLite with zero server setup. | [`tests/conftest.py`](../tests/conftest.py), [`client/src/api/client.js`](../client/src/api/client.js) |
 
 ---
 
 ## 2. Major Classes and Attributes
 
-1. **`User` (Base Member / Student / Librarian)**
-   - `id`: ObjectId
-   - `name`: String
-   - `email`: String (unique)
-   - `password`: String (hashed via `bcryptjs`)
-   - `libraryCardId`: String
-   - `department`: String
-   - `role`: Enum (`"student" | "librarian"`)
-   - `maxBorrowLimit`: Number
-   - Methods: `comparePassword(candidatePassword)`
-
-2. **`Book` (Catalog Volume)**
-   - `id`: ObjectId
-   - `isbn`: String (unique)
-   - `callNumber`: String
-   - `title`: String
-   - `author`: String
-   - `publisher`: String
-   - `publicationYear`: Number
-   - `category`: String
-   - `shelfLocation`: String
-   - `synopsis`: String
-   - `totalCopies`: Number
-   - `availableCopies`: Number
-   - `addedBy`: ObjectId (`User`)
-
-3. **`Loan` (Circulation Record)**
-   - `id`: ObjectId
-   - `student`: ObjectId (`User`)
-   - `book`: ObjectId (`Book`)
-   - `issuedAt`: Date
-   - `dueDate`: Date
-   - `returnedAt`: Date | null
-   - `status`: Enum (`"issued" | "returned"`)
-   - `fineAmount`: Number
-
-4. **`CirculationService` (Domain Logic)**
-   - Methods: `calculateDueDate(issueDate, loanDays)`, `calculateOverdueFine(dueDate, returnDate, dailyFine)`, `checkIssueEligibility(...)`
-
-5. **`CatalogService` (Search & Filtering)**
-   - Methods: `buildCatalogFilter({ search, category, availableOnly })`
+1. **`Book`** (`books` table)
+   - `book_id`, `isbn`, `call_number`, `title`, `author`, `publisher`, `publication_year`, `category`, `shelf_location`, `synopsis`, `total_copies`, `available_copies`, `status`
+2. **`Student`** (`students` table)
+   - `student_id`, `name`, `email`, `password_hash`, `library_card_id`, `department`, `max_borrow_limit`
+3. **`Librarian`** (`librarians` table)
+   - `librarian_id`, `name`, `username`, `email`, `password_hash`
+4. **`Loan`** (`loans` table)
+   - `loan_id`, `book_id`, `student_id`, `librarian_id`, `issue_date`, `due_date`, `return_date`, `fine`
+5. **`LibraryService` & `Repository`**
+   - `LibraryService`: `register_librarian()`, `login()`, `add_book()`, `delete_book()`, `add_student()`, `search_books()`, `issue_book()`, `return_book()`, `calculate_fine()`, `overdue_books()`, `summary_report()`
 
 ---
 
@@ -61,58 +30,58 @@
 
 ```mermaid
 classDiagram
-    class User {
-        +ObjectId id
-        +String name
-        +String email
-        -String password
-        +String libraryCardId
-        +String department
-        +String role
-        +Number maxBorrowLimit
-        +comparePassword(candidate) Boolean
+    class Librarian {
+        +int librarian_id
+        +str name
+        +str username
+        +str email
+        -str password_hash
+        +login()
+        +add_book()
+        +issue_book()
+        +return_book()
+    }
+
+    class Student {
+        +int student_id
+        +str name
+        +str email
+        +str library_card_id
+        +int max_borrow_limit
+        +search_books()
+        +view_loans()
     }
 
     class Book {
-        +ObjectId id
-        +String isbn
-        +String callNumber
-        +String title
-        +String author
-        +String publisher
-        +Number publicationYear
-        +String category
-        +String shelfLocation
-        +Number totalCopies
-        +Number availableCopies
+        +int book_id
+        +str isbn
+        +str call_number
+        +str title
+        +str author
+        +str category
+        +str shelf_location
+        +int total_copies
+        +int available_copies
+        +str status
     }
 
     class Loan {
-        +ObjectId id
-        +Date issuedAt
-        +Date dueDate
-        +Date returnedAt
-        +String status
-        +Number fineAmount
+        +int loan_id
+        +date issue_date
+        +date due_date
+        +date return_date
+        +int fine
     }
 
-    class CirculationService {
-        +calculateDueDate(issueDate, loanDays) Date
-        +calculateOverdueFine(dueDate, returnDate, dailyFine) Object
-        +checkIssueEligibility(params) Object
-    }
-
-    User "1" --> "0..*" Loan : borrows
+    Student "1" --> "0..*" Loan : borrows
     Book "1" --> "0..*" Loan : issued_in
-    User "1" --> "0..*" Book : catalogs (librarian)
-    Loan ..> CirculationService : uses
+    Librarian "1" --> "0..*" Loan : records
 ```
 
 ---
 
 ## 4. Importance of User-Friendly Interface Design
-
-1. **Faster Book Discovery:** Instant search across title, author, ISBN, and call number combined with subject tabs and an "available on shelf" toggle minimizes friction when locating course textbooks.
-2. **Error Prevention & Clear Feedback:** Unavailable volumes clearly show `"Checked Out"`, active borrowings display live due-date countdowns and accrued fine warnings, and duplicate issue attempts are prevented with clear inline messages.
-3. **Reduced Cognitive Load:** Using an archival editorial layout — serif titles for scannability, monospace call numbers/ISBNs for precision, and a slide-over book dossier drawer — presents rich metadata on demand without cluttering the catalog list.
-4. **Accessible Cross-Device Workflows:** Students can issue or return volumes in a single click on desktop or mobile, while librarians manage inventory and campus-wide circulation from one unified ledger.
+1. **Faster Book Discovery:** Instant search across title, author, ISBN, call number, and book ID paired with subject tabs and shelf-availability filtering reduces search friction.
+2. **Error Prevention:** Checked-out books cannot be re-issued; duplicate active loans and exceeding the 3-book limit return clear feedback messages.
+3. **Clear Circulation Feedback:** Active borrowings show exact due dates, overdue days, and automatic ₹2/day fine calculation before and after returning.
+4. **Reduced Visual Clutter:** An archival editorial layout with a slide-over book dossier drawer keeps full book details one click away without crowding the catalog.

@@ -1,33 +1,13 @@
-name: CI — MERN Web & Python Lab
+name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
 
 jobs:
-  mern-web-app:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install MERN dependencies
-        run: npm run install:all
-
-      - name: Run Node unit and integration tests
-        run: npm test
-
-      - name: Build React production bundle
-        run: npm run build
-
-  python-sqlite-lab:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source code
@@ -38,13 +18,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pytest
-        run: pip install -r python-lab/requirements.txt
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
 
-      - name: Validate Python console app (smoke run)
-        working-directory: python-lab
+      - name: Validate console application (smoke run)
         run: python main.py
 
-      - name: Run pytest unit and integration suite
-        working-directory: python-lab
+      - name: Run automated pytest suite
         run: python -m pytest -v
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build React Web UI
+        run: npm install --prefix client && npm run build --prefix client

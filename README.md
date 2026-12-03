@@ -1,81 +1,71 @@
-# Athenaeum — Library Management System (Web + Python Lab)
+# Athenaeum — Library Management System (Python + SQLite + React)
 
-A complete **Library Management System** combining:
-1. **Production Web Application (MERN Stack — Vercel Ready):** React 18 + Vite + Tailwind CSS v4 archival editorial UI backed by Express.js and MongoDB Atlas, supporting multiple book copies, ISBNs, shelf locations, student self-registration, and a Librarian Console.
-2. **Academic Lab Core (`python-lab/` — Python 3.12 + SQLite + pytest):** The strict 4-layer console implementation (`Presentation → Business Logic → Data Access → SQLite 3NF Schema`) aligned with the Software Engineering Lab specification (`JCSAIMLL-001`).
+A layered **Library Management System** built with **Python 3.12**, **SQLite 3**, **Flask**, **pytest**, and a **React + Tailwind CSS** archival web interface — aligned with the Software Engineering Lab (`JCSAIMLL-001`) specification and deployable directly on **Vercel** with zero external database setup.
 
----
-
-## Business Rules (Aligned Across Both Stacks)
-- **BR1 — Loan Period:** Books are issued for **14 calendar days**.
+## Business Rules
+- **BR1 — Loan Period:** Books are issued for **14 days**.
 - **BR2 — Borrow Limit:** A student may hold at most **3 active books** at a time.
-- **BR3 — Overdue Fine:** **₹2 per day** is charged for returns after the due date.
-- **BR4 — Availability Guard:** Issued books cannot be issued again (until returned) or deleted.
+- **BR3 — Overdue Fine:** **₹2 per day** is charged for books returned after the due date.
+- **BR4 — Availability Guard:** Books with zero available copies cannot be issued again or deleted.
 
----
-
-## Folder Structure
+## Architecture & Folder Structure
 ```text
 library-management-system/
-├── .github/workflows/ci.yml   # GitHub Actions CI (MERN tests+build & Python pytest)
-├── api/index.js               # Vercel serverless adapter
-├── docs/                      # Software Engineering Design & Class Diagram
-├── client/                    # React + Vite + Tailwind CSS v4 archival web UI
+├── api/
+│   └── index.py               # Flask REST API (Vercel Python serverless entry point)
+├── client/                    # React + Vite + Tailwind CSS v4 archival Web UI
 │   └── src/
-│       ├── api/               # Axios client with JWT interceptor
+│       ├── api/               # Axios HTTP client with JWT interceptor
 │       ├── components/        # Navbar, ProtectedRoute, BookDrawer
 │       ├── context/           # AuthContext
-│       └── pages/             # Login, Register, Catalog, Loans, Librarian
-├── server/                    # Express + Mongoose MVC backend (Vercel API)
-│   ├── config/                # Env & serverless-cached MongoDB Atlas connection
-│   ├── controllers/           # Thin HTTP handlers
-│   ├── middlewares/           # JWT verification, role guard, error handler
-│   ├── models/                # User, Book, Loan schemas
-│   ├── routes/                # Express routers
-│   ├── services/              # circulationService & catalogService
-│   ├── tests/                 # Node unit & HTTP integration tests
-│   └── seed/seedData.js       # 10 library titles, demo accounts & sample loans
-├── python-lab/                # Python 3.12 + SQLite + pytest console module
-│   ├── main.py                # Console presentation runner
-│   ├── requirements.txt       # pytest dependency
-│   ├── library/
-│   │   ├── schema.sql         # 3NF SQLite relational schema
-│   │   ├── database.py        # SQLite connection & schema initializer
-│   │   ├── repository.py      # Pure SQL Data Access Layer
-│   │   └── services.py        # LibraryService + salted PBKDF2 password hashing
-│   └── tests/                 # 18 unit & SQLite integration tests (pytest)
-└── vercel.json                # Full-stack Vercel routing & build config
+│       └── pages/             # Login, Register, Catalog, Loans, Librarian Console
+├── library/                   # 4-Layer Python + SQLite Core
+│   ├── __init__.py
+│   ├── schema.sql             # 3NF SQLite tables (librarians, students, books, loans)
+│   ├── database.py            # SQLite connection & foreign-key initialization
+│   ├── repository.py          # Data Access Layer (pure SQL queries)
+│   ├── services.py            # Business Logic Layer (BR1-BR4, PBKDF2-SHA256 hashing)
+│   └── seed.py                # Auto-seeds 10 CS titles, 2 accounts & 2 sample loans
+├── tests/
+│   ├── conftest.py            # PyTest in-memory SQLite fixture
+│   ├── test_unit.py           # 9 Unit tests (password hashing, fines, validation)
+│   ├── test_integration.py    # 9 SQLite integration tests (search, issue, return, limits)
+│   └── test_api.py            # Flask HTTP API integration tests
+├── docs/
+│   └── SOFTWARE_ENGINEERING_DESIGN.md
+├── .github/workflows/ci.yml   # GitHub Actions CI (Python 3.12 pytest + React build)
+├── main.py                    # Console demonstration script (Experiment 6)
+├── requirements.txt           # Flask, PyJWT, pytest
+└── vercel.json                # Full-stack Vercel routing (React static + Python /api)
 ```
-
----
 
 ## Documentation
-- **[Software Engineering Design](./docs/SOFTWARE_ENGINEERING_DESIGN.md)** — Modularity, abstraction, cohesion & coupling analysis, major classes & attributes, class diagram, and UI design rationale.
-
----
+- **[Software Engineering Design](./docs/SOFTWARE_ENGINEERING_DESIGN.md)** — Modularity, abstraction, cohesion & coupling analysis, class attributes, class diagram, and UI design rationale.
 
 ## Running Locally
+1. **Install Python dependencies:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. **Run console demo & automated tests:**
+   ```bash
+   python main.py
+   python -m pytest -v
+   ```
+3. **Run full-stack Web App locally:**
+   ```bash
+   npm run install:client
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Python + SQLite API: `http://localhost:5002`
+   - Demo Student: `student@library.edu` / `Password@123`
+   - Demo Librarian: `librarian@library.edu` / `Password@123`
 
-### A. Full-Stack Web App (MERN)
-1. **Install dependencies:** `npm run install:all`
-2. **Configure environment:** Copy `server/.env.example` to `server/.env` and set `MONGO_URI` and `JWT_SECRET`.
-3. **Seed Atlas database:** `npm run seed`
-   - Student: `student@library.edu` / `Password@123`
-   - Librarian: `librarian@library.edu` / `Password@123`
-4. **Run tests & build:** `npm test && npm run build`
-5. **Start locally:** `npm run dev` (Backend `:5002`, Frontend `:5173`)
-
-### B. Python + SQLite Console & PyTest Suite (`python-lab/`)
-```bash
-cd python-lab
-python3 -m pip install -r requirements.txt
-python3 main.py
-python3 -m pytest -v
-```
-
----
-
-## Deploying to Vercel
-1. Import repository on Vercel with **Root Directory** `./` and **Application Preset** `Other`.
-2. Add `MONGO_URI` and `JWT_SECRET` under **Environment Variables**.
-3. Deploy — `vercel.json` builds `client/dist` and routes `/api/*` to `api/index.js` while keeping `python-lab/` available in the repository for local CLI execution and GitHub Actions CI.
+## Deploying on Vercel
+1. Import **`praveenkumar-co/library-management-system`** in Vercel (keep **Root Directory** `./`).
+2. Set **Application Preset** to **`Other`**.
+3. Optional: add `JWT_SECRET` in Environment Variables (no `MONGO_URI` needed — SQLite initializes automatically on `/tmp/library.db`).
+4. Click **Deploy**.
