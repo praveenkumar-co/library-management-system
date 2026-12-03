@@ -109,7 +109,10 @@ export const updateBook = asyncHandler(async (req, res) => {
   if (req.body.totalCopies !== undefined) {
     const newTotal = Number(req.body.totalCopies);
     const issuedCount = book.totalCopies - book.availableCopies;
-    if (!Number.isInteger(newTotal) || newTotal < issuedCount) {
+    if (!Number.isInteger(newTotal) || newTotal < 1) {
+      throw new ApiError(400, "Total copies must be at least 1.");
+    }
+    if (newTotal < issuedCount) {
       throw new ApiError(
         400,
         `Total copies cannot be less than currently issued copies (${issuedCount}).`

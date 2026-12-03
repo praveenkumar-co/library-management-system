@@ -50,6 +50,11 @@ export default function CatalogPage() {
         if (!current) return null;
         return (res.data.books || []).find((b) => b._id === current._id) || null;
       });
+    } catch (err) {
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Failed to load library catalog.",
+      });
     } finally {
       setLoading(false);
     }

@@ -26,6 +26,7 @@ export default function LibrarianPage() {
   const [form, setForm] = useState(EMPTY_BOOK);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -33,6 +34,11 @@ export default function LibrarianPage() {
       const [booksRes, loansRes] = await Promise.all([api.get("/books"), api.get("/loans/all")]);
       setBooks(booksRes.data.books || []);
       setLoans(loansRes.data.loans || []);
+    } catch (err) {
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Failed to load librarian records.",
+      });
     } finally {
       setLoading(false);
     }
@@ -50,6 +56,7 @@ export default function LibrarianPage() {
       await api.post("/books", form);
       setForm(EMPTY_BOOK);
       setShowAddForm(false);
+      setNotice({ type: "success", text: "New volume added to catalog." });
       await loadData();
     } catch (err) {
       setFormError(err.response?.data?.message || "Could not catalog book.");
@@ -59,27 +66,45 @@ export default function LibrarianPage() {
   };
 
   const adjustCopies = async (book, delta) => {
+    setNotice(null);
     try {
       await api.put(`/books/${book._id}`, { totalCopies: book.totalCopies + delta });
       await loadData();
     } catch (err) {
-      alert(err.response?.data?.message || "Cannot adjust copy count.");
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Cannot adjust copy count.",
+      });
     }
   };
 
   const handleDeleteBook = async (bookId) => {
     if (!window.confirm("Remove this volume permanently from the catalog?")) return;
+    setNotice(null);
     try {
       await api.delete(`/books/${bookId}`);
+      setNotice({ type: "success", text: "Volume removed from catalog." });
       await loadData();
     } catch (err) {
-      alert(err.response?.data?.message || "Cannot delete book.");
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Cannot delete book.",
+      });
     }
   };
 
   const handleProcessReturn = async (loanId) => {
-    await api.post(`/loans/${loanId}/return`);
-    await loadData();
+    setNotice(null);
+    try {
+      await api.post(`/loans/${loanId}/return`);
+      setNotice({ type: "success", text: "Book checked in successfully." });
+      await loadData();
+    } catch (err) {
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Failed to process check-in.",
+      });
+    }
   };
 
   const activeLoanCount = loans.filter((l) => l.status === "issued").length;
@@ -107,6 +132,24 @@ export default function LibrarianPage() {
             {showAddForm ? "Close Entry Form" : "Catalog New Volume"}
           </button>
         </div>
+
+        {notice && (
+          <div
+            className={`mt-6 flex items-center justify-between border-l-2 px-4 py-3 text-sm ${
+              notice.type === "error"
+                ? "border-[#8C2D19] bg-[#8C2D19]/8 text-[#8C2D19]"
+                : "border-[#1B4332] bg-[#1B4332]/8 text-[#1B4332]"
+            }`}
+          >
+            <span>{notice.text}</span>
+            <button
+              onClick={() => setNotice(null)}
+              className="font-mono-tabular ml-4 text-xs underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* Add Book Form */}
         {showAddForm && (
@@ -323,8 +366,9 @@ export default function LibrarianPage() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => adjustCopies(book, -1)}
+                          disabled={book.totalCopies <= 1 || book.availableCopies <= 0}
                           title="Decrease total copies"
-                          className="border border-[#E5E1D8] p-1.5 text-[#4A4945] hover:bg-[#EFECE4]"
+                          className="border border-[#E5E1D8] p-1.5 text-[#4A4945] hover:bg-[#EFECE4] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>

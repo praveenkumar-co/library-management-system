@@ -22,6 +22,13 @@ export function errorHandler(err, _req, res, _next) {
     message = "Invalid identifier provided.";
   }
 
+  if (err.name === "ValidationError") {
+    statusCode = 400;
+    message = Object.values(err.errors || {})
+      .map((e) => e.message)
+      .join(", ") || "Validation failed.";
+  }
+
   res.status(statusCode).json({
     success: false,
     message,

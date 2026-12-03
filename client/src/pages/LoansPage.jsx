@@ -25,6 +25,11 @@ export default function LoansPage() {
     try {
       const res = await api.get("/loans/my");
       setLoans(res.data.loans || []);
+    } catch (err) {
+      setNotice({
+        type: "error",
+        text: err.response?.data?.message || "Failed to load circulation records.",
+      });
     } finally {
       setLoading(false);
     }
@@ -163,12 +168,12 @@ export default function LoansPage() {
 
                           <button
                             type="button"
-                            disabled={busyId === loan._id}
+                            disabled={Boolean(busyId) && busyId === loan._id}
                             onClick={() => handleReturn(loan._id)}
                             className="inline-flex items-center gap-1.5 border border-[#171717] bg-white px-4 py-2 text-xs font-medium text-[#171717] transition-colors hover:bg-[#171717] hover:text-white disabled:opacity-50"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            {busyId === loan._id ? "Returning..." : "Return Copy"}
+                            {Boolean(busyId) && busyId === loan._id ? "Returning..." : "Return Copy"}
                           </button>
                         </div>
                       </div>
